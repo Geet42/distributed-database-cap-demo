@@ -1,0 +1,45 @@
+services:
+  mongo1:
+    image: mongo:latest
+    container_name: mongo1
+    ports:
+      - "27017:27017"
+    networks:
+      - mongo-net
+    command: ["--replSet", "rs0"]
+
+  mongo2:
+    image: mongo:latest
+    container_name: mongo2
+    ports:
+      - "27018:27017"
+    networks:
+      - mongo-net
+    command: ["--replSet", "rs0"]
+
+  mongo3:
+    image: mongo:latest
+    container_name: mongo3
+    ports:
+      - "27019:27017"
+    networks:
+      - mongo-net
+    command: ["--replSet", "rs0"]
+
+  app:
+    build: .
+    container_name: distributed_app
+    depends_on:
+      - mongo1
+      - mongo2
+      - mongo3
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATA_MONGODB_URI: "mongodb://mongo1:27017,mongo2:27017,mongo3:27017/testdb?replicaSet=rs0"
+    networks:
+      - mongo-net
+
+networks:
+  mongo-net:
+    driver: bridge
